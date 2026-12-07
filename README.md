@@ -1,3 +1,7 @@
+## Notebook Kaggle và Colab để chạy
+
+Xem [hướng dẫn clone và chạy](RUN_NOTEBOOKS.md). Bản Kaggle theo code được cung cấp: [hybrid_supplied_input.ipynb](kaggle_ocr/hybrid_supplied_input.ipynb). Bản Colab: [docx_ocr_colab.ipynb](colab_ocr_server/docx_ocr_colab.ipynb).
+
 # docx-extract
 
 Bóc nội dung đề thi Word DOCX thành markup có thứ tự, kèm công thức, ảnh và thông tin nhận dạng OCR.
