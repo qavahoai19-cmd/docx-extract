@@ -35,6 +35,7 @@ def test_fraction_scripts_vectors_and_prescripts_keep_structure():
     assert mtef_to_latex(equation(char("B",11))) == r"\vec{B}"
     pre = template(29,line(char("1")),line(char("2")),variation=1)
     assert mtef_to_latex(equation(pre,char("H"))) == r"{}_{1}^{2}H"
+    assert mtef_to_latex(equation(char("¥"))) == r"\infty"
 
 
 def test_truncated_unknown_or_unsupported_content_is_rejected():
@@ -43,6 +44,16 @@ def test_truncated_unknown_or_unsupported_content_is_rejected():
                  equation(char("x",37)),equation(template(36,line(char("x"))))]:
         with pytest.raises(UnsupportedMath):
             mtef_to_latex(data)
+
+
+def test_crossed_existential_keeps_negation_instead_of_plain_exists():
+    crossed = template(36,line(char(chr(0x2203),face=6)),variation=2)
+    assert mtef_to_latex(equation(crossed,char('x'))) == r'\nexists x'
+    for variation in (0,1,4,6):
+        with pytest.raises(UnsupportedMath):
+            mtef_to_latex(equation(template(36,line(char(chr(0x2203),face=6)),variation=variation)))
+    with pytest.raises(UnsupportedMath):
+        mtef_to_latex(equation(template(36,line(char('x')),variation=2)))
 
 
 def test_custom_typeface_requires_known_font_and_preserves_bold():

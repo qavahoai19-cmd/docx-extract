@@ -1,8 +1,22 @@
-## Notebook Kaggle và Colab để chạy
-
-Xem [hướng dẫn clone và chạy](RUN_NOTEBOOKS.md). Bản Kaggle theo code được cung cấp: [hybrid_supplied_input.ipynb](kaggle_ocr/hybrid_supplied_input.ipynb). Bản Colab: [docx_ocr_colab.ipynb](colab_ocr_server/docx_ocr_colab.ipynb).
-
 # docx-extract
+
+## Đọc đề thi trên Kaggle
+
+Dùng [notebook đọc đề thi](./kaggle_ocr/docx_exam_reader.ipynb), bật **GPU** và **Internet**, chạy **Run All**, rồi chọn DOCX từ **Kaggle Input** hoặc **Tải từ máy** và bấm **Chạy OCR**. Nút **Đọc tất cả Input** xử lý các DOCX đã gắn vào notebook. Notebook tự chứa pipeline, không cần clone repository; model ảnh hiện dùng **DeepSeek-OCR**, không phải DeepSeek-OCR-2. Hướng dẫn các notebook khác bên dưới không thay thế hướng dẫn cho bản này.
+
+- Công thức MathType/OLE được giải mã trực tiếp khi hỗ trợ; một số WMF tuyến tính được đọc từ ký tự và vị trí ký tự gốc. Không raster hóa lại công thức đã giải mã chỉ để chạy OCR.
+- Ảnh còn lại được chuyển sang PNG nếu cần và đưa qua OCR; có Tesseract dự phòng cho chữ/số. Giữ hình gốc khi chưa thể xác nhận nội dung, không coi việc chèn ảnh là OCR thành công.
+- Bộ đọc đồ thị hiện chỉ hỗ trợ một số đồ thị có một đường cong xanh, trục rõ và nhãn số màu xanh lá. Tọa độ được đo **xấp xỉ** từ nhãn trục và pixel, không phải bảng số liệu gốc; chưa hỗ trợ mọi kiểu đồ thị hoặc tự giải mọi câu hỏi.
+- Bảng số liệu do model sinh mà chưa kiểm chứng không được thay thế đồ thị trong đề. Kết quả cần đối chiếu nằm ở `review.md` và `report.json`; hình vẫn được giữ đúng vị trí trong bản đề.
+
+Kết quả mỗi lượt nằm trong `/kaggle/working/hybrid-results/<lượt-chạy>/`. Giao diện có bản xem, nút tải Markdown và **ZIP kèm ảnh**. Nên tải ZIP để giữ hình khi phiên Kaggle kết thúc; chỉ tải Markdown có thể còn đường dẫn ảnh trong runtime. Các trạng thái `unresolved`, `needs_review` hoặc tọa độ xấp xỉ không phải chứng nhận đã đọc chuẩn toàn bộ đề.
+
+Thống kê giữ mẫu gốc **Buoc 1**, **Buoc 2 (load model)**, **Buoc 3 (OCR … anh)**, **TONG**. Tổng tính riêng từng file, gồm thời gian tải model nếu phát sinh trong lần đọc đó, không cộng các file trước; không gồm cài môi trường, tải lên/tải về, dựng bản xem và tạo ZIP.
+
+Số đo ngày 07/12/2026 trên đề `trac nghiem1.docx` có 8 lượt công thức và 1 đồ thị: trung vị 3 lượt giảm từ **2,40 s xuống 0,31 s/file**, nội dung công thức và kết quả đo đồ thị không đổi. Runtime đã khởi động; bản trước dùng cache OCR, bản tối ưu không cần cache OCR hay gọi model lớn cho trường hợp này. **Đây không phải tốc độ chung cho mọi đề.** Lượt chạy đề Vật lý có 16 công thức đọc trực tiếp và 8 ảnh qua OCR mất khoảng **15,6 s/file**.
+
+Hướng dẫn clone và các notebook khác: [RUN_NOTEBOOKS.md](./RUN_NOTEBOOKS.md). Bản Colab vẫn có tại [docx_ocr_colab.ipynb](./colab_ocr_server/docx_ocr_colab.ipynb).
+
 
 Bóc nội dung đề thi Word DOCX thành markup có thứ tự, kèm công thức, ảnh và thông tin nhận dạng OCR.
 
@@ -21,7 +35,7 @@ Bóc nội dung đề thi Word DOCX thành markup có thứ tự, kèm công th�
 - [Notebook OCR Kaggle](./kaggle_ocr/docx_ocr_kaggle.ipynb) hiển thị kết quả ngay sau khi đọc: chọn đề trong menu để xem nội dung, công thức và hình; tải ZIP là tùy chọn lưu thêm. Thêm DOCX/ZIP bằng Input → Upload rồi cập nhật danh sách trong ô đọc.
 - Có chế độ `--keep-formulas`: giữ XML Word Equation và ảnh MathType gốc, không cần LaTeX hoặc model OCR.
 
-Ảnh thường được trích và giữ nguyên; hiện chưa tự phân loại mọi ảnh thường thành công thức để OCR. Bộ đọc dữ liệu MathType gốc là tính năng thử nghiệm, mặc định tắt.
+Trong luồng CLI/client bên dưới, ảnh thường được trích và giữ nguyên; hiện chưa tự phân loại mọi ảnh thường thành công thức để OCR. Bộ đọc dữ liệu MathType gốc của luồng này là tính năng thử nghiệm, mặc định tắt. Notebook đọc đề thi trên Kaggle ở trên ưu tiên đọc dữ liệu công thức gốc và không áp dụng mặc định này.
 
 ## Cài đặt và chạy
 

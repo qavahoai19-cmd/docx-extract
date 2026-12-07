@@ -14,6 +14,19 @@ REL = 'http://schemas.openxmlformats.org/package/2006/relationships'
 CT = 'http://schemas.openxmlformats.org/package/2006/content-types'
 
 
+def select_word_alternatives(document):
+    for alternate in reversed(document.xpath('//*[local-name()="AlternateContent"]')):
+        branches = list(alternate)
+        if not branches:
+            continue
+        chosen = next((branch for branch in branches if branch.xpath('.//*[local-name()="blip" or local-name()="imagedata" or local-name()="txbxContent"]')), branches[0])
+        parent, position = alternate.getparent(), alternate.getparent().index(alternate)
+        for child in list(chosen):
+            parent.insert(position, child)
+            position += 1
+        parent.remove(alternate)
+
+
 def prepare_linked_images(source, destination, fetch=None):
     """Return a temporary DOCX, formula tokens and a per-occurrence report."""
     import requests
@@ -22,6 +35,7 @@ def prepare_linked_images(source, destination, fetch=None):
     with zipfile.ZipFile(source) as archive:
         parts = {name: archive.read(name) for name in archive.namelist()}
     document = ET.fromstring(parts['word/document.xml'])
+    select_word_alternatives(document)
     relationships = ET.fromstring(parts['word/_rels/document.xml.rels'])
     rels = {item.get('Id'): item for item in relationships}
     external_targets = {key: value.get('Target', '') for key, value in rels.items()
@@ -31,6 +45,9 @@ def prepare_linked_images(source, destination, fetch=None):
     for drawing in list(document.iter('{' + W + '}drawing')):
         blip = drawing.find('.//{' + A + '}blip')
         if blip is None:
+            continue
+        owner = next((parent for parent in blip.iterancestors() if parent.tag == '{'+W+'}drawing'), None)
+        if owner is not drawing:
             continue
         rid = blip.get('{' + R + '}link')
         relationship = rels.get(rid)

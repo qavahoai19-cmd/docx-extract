@@ -1,5 +1,17 @@
 # Chạy DOCX OCR trên Kaggle
 
+## Đọc đề thi trên Kaggle: chọn Input hoặc tải DOCX từ máy
+
+Mở [notebook đọc đề thi](./docx_exam_reader.ipynb) trên Kaggle, bật **GPU** và **Internet**, rồi **Run All**. Chọn file `.docx` trong **Kaggle Input**, hoặc chọn **Tải từ máy** và tải DOCX lên; bấm **Chạy OCR**. **Đọc tất cả Input** xử lý cả bộ DOCX đang gắn trong Input. Bản này tự chứa mã nguồn, không cần clone GitHub. Không tự chạy lại các notebook cũ ở các mục bên dưới.
+
+Pipeline ưu tiên đọc MathType/OLE và ký tự có vị trí trong WMF; ảnh cần OCR mới qua model **DeepSeek-OCR** hoặc Tesseract dự phòng. Model được dùng lại trong runtime; chỉ cài thư viện khi thiếu hoặc lệch phiên bản yêu cầu. Không chuyển công thức đã giải mã sang PNG chỉ để OCR lại.
+
+Đồ thị được giữ trong bản đề. Bộ đo pixel chỉ nhận một số đồ thị một đường cong xanh có nhãn trục xanh lá rõ; các tọa độ đều là **xấp xỉ**. Không lấy bảng do model tự sinh làm dữ liệu thật. Chữ/số OCR bổ sung hoặc ảnh hiển thị được không đồng nghĩa đã hiểu đầy đủ hình. Các trường hợp chưa chắc vẫn cần đối chiếu.
+
+Mỗi lượt tạo thư mục riêng tại `/kaggle/working/hybrid-results/<lượt-chạy>/`, gồm `report.json` và thư mục từng file với `final.md`, `review.md`, ảnh chuẩn bị. Dùng nút **Tải đề kèm ảnh (ZIP)** để giữ hình khi tải về; ZIP chứa `final.md`, `report.json`, `assets/`. `review.md` nằm trong runtime để xem kết quả OCR chưa kiểm chứng, không nằm trong ZIP này. Thay notebook và chạy lại mới nhận mã mới; các kết quả cũ không tự cập nhật.
+
+Thời gian in theo mẫu **Buoc 1 / Buoc 2 (load model) / Buoc 3 (OCR … anh) / TONG**, tính riêng mỗi file, không cộng dồn. Không gồm cài môi trường, tải lên/tải về, dựng bản xem và tạo ZIP. Mốc **0,31 s** chỉ là số đo đề ít ảnh có thể đọc trực tiếp, không phải cam kết cho mọi đề; xem phạm vi đo tại [README chính](../README.md#đọc-đề-thi-trên-kaggle).
+
 ## Notebook xem câu hỏi, không cần OCR
 
 [docx_questions_kaggle.ipynb](./docx_questions_kaggle.ipynb) là notebook riêng cho chế độ giữ công thức gốc: Accelerator **None (CPU)**, bật Internet lần đầu rồi **Run All**. Đề mẫu đầu tiên tự hiển thị; menu **Đề mẫu → Chạy đề mẫu** cho phép chọn đề tiếng Anh tô vàng hoặc đề Toán. Chọn DOCX/ZIP khác và bấm **Bóc câu hỏi** để xem ngay dưới giao diện. Nội dung gồm câu hỏi, phương án, công thức và hình.

@@ -194,7 +194,7 @@ _CHAR = dict(zip("αβγδεζηθικλμνξπρστυφχψωΓΔΘΛΞΠΣΥ
     ("\\"+s+" " for s in "alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi pi rho sigma tau upsilon varphi chi psi omega Gamma Delta Theta Lambda Xi Pi Sigma Upsilon Phi Psi Omega".split())))
 _CHAR.update({"−":"-", "⋅":r"\cdot ", "×":r"\times ", "÷":r"\div ",
     "≤":r"\leq ", "≥":r"\geq ", "≠":r"\ne ", "≈":r"\approx ", "≃":r"\simeq ",
-    "∞":r"\infty ", "∈":r"\in ", "∉":r"\notin ", "∀":r"\forall ", "∃":r"\exists ",
+    "∞":r"\infty ", "¥":r"\infty ", "∈":r"\in ", "∉":r"\notin ", "∀":r"\forall ", "∃":r"\exists ",
     "→":r"\rightarrow ", "←":r"\leftarrow ", "⇒":r"\Rightarrow ", "⇔":r"\Leftrightarrow ",
     "↑":r"\uparrow ", "↓":r"\downarrow ", "ℝ":r"\mathbb{R}", "∘":r"\circ ",
     "ϕ":r"\phi ", "∂":r"\partial ", "∑":r"\sum ", "∏":r"\prod ", "∫":r"\int ",
@@ -286,6 +286,13 @@ def _render(node, styles):
     if any(n.kind != 2 or n.children for n in decorations):
         raise UnsupportedMath("Unexpected template decoration")
     values = [_render(n, styles) for n in slots]
+    if selector == 36:
+        # MTEF tvST_UP (0x0002): a lower-left to upper-right strike.
+        # The corpus uses it on the existential quantifier: ∄, not ∃.
+        # Do not reinterpret arbitrary crossed-out expressions as negation.
+        if variation == 2 and not decorations and len(values) == 1 and values[0].strip() == r"\exists":
+            return r"\nexists "
+        raise UnsupportedMath(f"Unsupported overstrike {variation}")
     if selector <= 7:
         if variation & ~3 or len(values) != 1 or len(decorations) != bool(variation&1)+bool(variation&2):
             raise UnsupportedMath("Unsupported fence structure")

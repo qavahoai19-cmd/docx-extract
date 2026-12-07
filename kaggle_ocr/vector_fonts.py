@@ -75,6 +75,66 @@ def prepare_wmf(data):
     return bytes(repaired), 'wmf'
 
 
+def read_wmf_linear_formula(data):
+    """Read positioned ASCII math text, rejecting spatial math/unknown glyphs.
+
+    Uses actual glyph advances, not OCR or string concatenation in draw order.
+    Large parentheses/brackets may share a centered baseline with the text.
+    """
+    try: records=list(_records(data))
+    except ValueError:return None
+    objects=[];current=None;position=(0,0);alignment=0;glyphs=[];runs=[]
+    ordinary={'Times New Roman','Euclid','Arial','Cambria','Calibri'}
+    drawing={0x213,0x324,0x325,0x41B,0x418,0x817,0x830,0xB41,0xF43,0x2FA,0x2FC}
+    for _,function,payload in records:
+        if function in drawing:return None
+        if function==0x2FB and len(payload)>=50:
+            item=(payload[18:50].split(b'\0',1)[0].decode('ascii',errors='replace'),
+                  abs(struct.unpack_from('<h',payload)[0]),struct.unpack_from('<hh',payload,4))
+            if None in objects:objects[objects.index(None)]=item
+            else:objects.append(item)
+        elif function==0x12D and len(payload)>=2:
+            index=struct.unpack_from('<H',payload)[0];current=objects[index] if index<len(objects) else None
+        elif function==0x1F0 and len(payload)>=2:
+            index=struct.unpack_from('<H',payload)[0]
+            if index<len(objects):objects[index]=None
+        elif function==0x214 and len(payload)>=4:position=struct.unpack_from('<hh',payload)
+        elif function==0x12E and len(payload)>=2:alignment=struct.unpack_from('<H',payload)[0]
+        elif function==0xA32:
+            if current is None or current[2]!=(0,0) or alignment&25!=25 or len(payload)<8:return None
+            count,flags=struct.unpack_from('<HH',payload,4)
+            if flags or count<1 or count>128:return None
+            text=payload[8:8+count]
+            if not re.fullmatch(rb'[A-Za-z0-9=+*/()\[\];,.<>| -]+',text):return None
+            family,height,_=current
+            if family not in ordinary and not (family in {'Symbol','Euclid Symbol'} and re.fullmatch(rb'[=+*/()\[\];,.<>| -]+',text)):return None
+            begin=8+count+(count%2)
+            if len(payload)<begin+count*2:return None
+            advances=struct.unpack_from('<'+'h'*count,payload,begin)
+            if any(v<=0 for v in advances[:-1]):return None
+            x=position[1];y=position[0]
+            fence=all(c in b'()[]' for c in text)
+            runs.append((y,height,fence))
+            for char,advance in zip(text,advances):
+                glyphs.append((x,chr(char)));x+=advance
+        elif function==0x521:return None
+    body=[r for r in runs if not r[2]]
+    if not body or len(glyphs)>128 or len({(r[0],r[1]) for r in body})!=1:return None
+    baseline,height,_=body[0]
+    if not height or any(abs(y-baseline)>height*0.2 for y,h,f in runs):return None
+    if any(not f and h!=height for y,h,f in runs):return None
+    glyphs.sort()
+    if len({x for x,c in glyphs})!=len(glyphs):return None
+    text=''.join(c for x,c in glyphs)
+    stack=[]
+    for c in text:
+        if c in '([':stack.append(c)
+        elif c in ')]':
+            if not stack or stack.pop()!=('(' if c==')' else '['):return None
+    if stack:return None
+    return text
+
+
 def read_wmf_number(data):
     """Decode one numeric text run, optionally preceded spatially by a sign.
 
