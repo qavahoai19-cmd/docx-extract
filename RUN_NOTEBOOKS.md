@@ -16,7 +16,9 @@ Import [hybrid_supplied_input.ipynb](kaggle_ocr/hybrid_supplied_input.ipynb) và
 
 Toàn bộ pipeline nằm sẵn trong biến `PIPELINE_SOURCE` của notebook. Không cần tải thêm file Python vào Kaggle. [hybrid_supplied_input.py](kaggle_ocr/hybrid_supplied_input.py) là bản code xuống dòng để đọc; hai dòng `INPUT_FOLDER` và `INPUT_NAME` được giao diện truyền khi chạy.
 
-Bản này giữ logic code người dùng cung cấp, chỉ khôi phục cú pháp bị lỗi khi chuyển tin nhắn và thêm giao diện chọn file. Không phải bản đã sửa mọi lỗi nhận dạng. Đã kiểm tra cú pháp và hai luồng chọn file với pipeline giả lập; chưa xác nhận toàn bộ OCR bằng model thật. Kiểm tra trực tiếp trên Kaggle cho thấy file DOCX có 35 ảnh liên kết bên ngoài bị Pandoc bỏ mất; ảnh không nhúng trong DOCX có thể làm đầu ra thiếu công thức dù chương trình báo hoàn thành. Một liên kết thử tải bị timeout. Chưa sửa lỗi này trong bản code được cung cấp.
+Bản này giữ model và luồng OCR được cung cấp, bổ sung giao diện chọn file và xử lý ảnh liên kết ngoài trước Pandoc. LaTeX trong URL công thức được khôi phục đúng vị trí, sau bước làm sạch để tránh sửa nhầm ký hiệu. Ảnh tải được sẽ nhúng vào DOCX tạm để đưa tiếp vào luồng OCR. Nếu chỉ có mô tả Word thì đánh dấu chưa xác minh; nếu không lấy được nội dung thì giữ dấu báo thiếu tại vị trí ảnh. Xem `input-quality.json` để biết từng trường hợp.
+
+Đã chạy trực tiếp trên Kaggle với `de-thi-de-theo-ma-tran-de-so-2.docx`: 35 vị trí ảnh liên kết, 24 công thức khôi phục từ URL, 11 ảnh chưa truy cập được, không mất token vị trí. Các công thức ở câu 3, 4 và 10 đã xuất hiện; dấu `<` ở câu 10 có trong URL nhưng thiếu trong mô tả Word nên được đánh dấu cần đối chiếu. Máy chủ MinIO trả `403 AccessDenied` khi kiểm tra một ảnh từ máy local; bản sửa không thể khôi phục dữ liệu ảnh bị từ chối truy cập. Đã qua ba kiểm tra về vị trí công thức, ảnh lỗi và ảnh lặp; đây chưa phải xác nhận độ chính xác toàn bộ OCR bằng model.
 
 ## Colab — notebook riêng
 
